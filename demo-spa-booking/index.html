@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lá Xanh Care &amp; Spa — Đặt Lịch Chăm Sóc Da &amp; Gội Đầu Dưỡng Sinh (Demo)</title>
+  <style>
+    :root { --bg:#f4f8f6; --card:#fff; --ink:#132a24; --muted:#4b635c; --accent:#0f766e; --border:#d7e5df; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .hero { background:#134e4a; color:#fff; padding:38px 20px; text-align:center; }
+    .hero h1 { font-family:Georgia,serif; font-size:32px; margin-bottom:8px; }
+    .hero p { color:#ccfbf1; font-size:14.5px; max-width:560px; margin:0 auto; }
+    .wrap { max-width:960px; margin:24px auto; padding:0 18px 60px; display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    @media(max-width:780px){ .wrap{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .svc { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #eef5f2; font-size:14px; }
+    .svc strong { color:var(--accent); }
+    label { display:block; font-size:12.5px; font-weight:700; margin:10px 0 4px; }
+    input, select { width:100%; padding:9px 11px; border:1px solid #bfd4cc; border-radius:8px; font-size:14px; }
+    .btn { margin-top:14px; width:100%; padding:11px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+    .ticket { margin-top:14px; background:#f0fdfa; border:1px dashed #5eead4; border-radius:8px; padding:12px; font-size:13px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Lá Xanh Care &amp; Spa</h1>
+    <p>Gội đầu dưỡng sinh thảo mộc • Chăm sóc da chuyên sâu • Mở cửa 09:00 – 21:00 mỗi ngày</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:8px;">Bảng Giá Dịch Vụ Nổi Bật</h2>
+      <div class="svc"><span>Gội đầu dưỡng sinh 60 phút</span><strong>169.000đ</strong></div>
+      <div class="svc"><span>Combo Gội + Massage cổ vai gáy 90 phút</span><strong>289.000đ</strong></div>
+      <div class="svc"><span>Chăm sóc da sạch sâu &amp; cấp ẩm</span><strong>349.000đ</strong></div>
+      <div class="svc"><span>Lấy nhân mụn chuẩn y khoa + đắp mặt nạ</span><strong>299.000đ</strong></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:14px;">Địa chỉ mẫu: 48 Nguyễn Thị Minh Khai, Quận 1 • Không gian yên tĩnh, đặt lịch trước để không phải chờ.</p>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:6px;">Đặt Lịch Hẹn Nhanh</h2>
+      <label for="s-svc">Chọn dịch vụ</label>
+      <select id="s-svc">
+        <option>Gội đầu dưỡng sinh 60 phút (169k)</option>
+        <option>Combo Gội + Massage cổ vai gáy 90 phút (289k)</option>
+        <option>Chăm sóc da sạch sâu &amp; cấp ẩm (349k)</option>
+        <option>Lấy nhân mụn chuẩn y khoa (299k)</option>
+      </select>
+      <label for="s-date">Ngày hẹn</label>
+      <input id="s-date" type="date" />
+      <label for="s-time">Khung giờ</label>
+      <select id="s-time">
+        <option>10:00</option><option>14:00</option><option>16:30</option><option>19:00</option>
+      </select>
+      <label for="s-name">Họ tên &amp; SĐT</label>
+      <input id="s-name" placeholder="Trần Thu Hà - 09xx xxx xxx" />
+      <div class="ticket" id="s-out"></div>
+      <button class="btn" id="s-copy">Copy Phiếu Đặt Lịch Gửi Zalo Spa</button>
+    </section>
+  </main>
+
+  <script>
+    const d = document.getElementById("s-date");
+    d.value = new Date().toISOString().slice(0, 10);
+    const els = ["s-svc", "s-date", "s-time", "s-name"].map((id) => document.getElementById(id));
+    function render() {
+      document.getElementById("s-out").textContent =
+        `ĐẶT LỊCH LÁ XANH SPA\n• Dịch vụ: ${els[0].value}\n• Thời gian: ${els[2].value} ngày ${els[1].value}\n• Khách hàng: ${els[3].value || "(Chưa nhập tên/SĐT)"}`;
+    }
+    els.forEach((el) => el.addEventListener("input", render));
+    els.forEach((el) => el.addEventListener("change", render));
+    document.getElementById("s-copy").addEventListener("click", async () => {
+      const txt = document.getElementById("s-out").textContent;
+      try { await navigator.clipboard.writeText(txt); alert("Đã copy phiếu hẹn! Gửi qua Zalo để spa giữ chỗ ngay."); }
+      catch { alert(txt); }
+    });
+    render();
+  </script>
+</body>
+</html>
