@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mộc Nhiên — Trà Thảo Mộc &amp; Hạt Dinh Dưỡng (Demo Shop)</title>
+  <style>
+    :root { --bg:#fdf8f3; --card:#fff; --ink:#291d16; --muted:#6b5b52; --accent:#b45309; --border:#eadfd4; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .banner { background:#291d16; color:#fef3c7; text-align:center; padding:8px 14px; font-size:12.5px; font-weight:600; }
+    .wrap { max-width:980px; margin:0 auto; padding:24px 18px 64px; }
+    .hero { background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1px solid var(--border); border-radius:16px; padding:28px; display:grid; grid-template-columns:1.2fr 0.8fr; gap:20px; align-items:center; margin-bottom:28px; }
+    @media(max-width:740px){ .hero{ grid-template-columns:1fr; } }
+    h1 { font-family:Georgia,serif; font-size:32px; line-height:1.18; margin-bottom:10px; }
+    .badge { display:inline-block; background:#fef3c7; color:#92400e; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+    @media(max-width:780px){ .grid{ grid-template-columns:1fr; } }
+    .prod { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .price { font-size:20px; font-weight:800; color:var(--accent); }
+    .btn { border:none; border-radius:8px; padding:10px 14px; font-size:13.5px; font-weight:700; cursor:pointer; background:var(--ink); color:#fff; width:100%; }
+    .btn:hover { opacity:.9; }
+    .cart { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f5ece3; font-size:14px; }
+    input, textarea { width:100%; padding:9px 11px; border:1px solid #d6c8bc; border-radius:8px; font-size:14px; margin-top:4px; }
+    .fg { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+    @media(max-width:600px){ .fg{ grid-template-columns:1fr; } }
+    .summary { margin-top:14px; background:#faf5f0; border:1px dashed #c7b299; padding:12px; border-radius:8px; font-size:13px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="banner">MẪU DEMO BÁN HÀNG ONLINE • MIỄN PHÍ GIAO HÀNG CHO ĐƠN TỪ 300.000Đ</div>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="badge">100% Nông Sản Sạch Rang Mộc</span>
+        <h1>Trà Thảo Mộc &amp; Granola Hạt Rang Thủ Công</h1>
+        <p style="color:var(--muted);font-size:14.5px;">Không đường tinh luyện, không chất bảo quản. Rang mới mỗi sáng tại xưởng và giao tận nơi trong 2 giờ nội thành.</p>
+      </div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;font-size:13.5px;">
+        <strong>Ưu đãi dùng thử hôm nay:</strong>
+        <ul style="margin:8px 0 0 18px;color:var(--muted);line-height:1.7;">
+          <li>Giảm 30.000đ khi mua Combo 2 hộp</li>
+          <li>Kiểm tra hàng trước khi thanh toán</li>
+          <li>Đổi trả miễn phí trong 7 ngày</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="grid" id="products"></section>
+
+    <section class="cart">
+      <h2 style="font-size:18px;margin-bottom:10px;">Giỏ Hàng Nhanh</h2>
+      <div id="cart-items"></div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:12px;">
+        <span>Tổng tạm tính:</span>
+        <span id="cart-total" style="color:var(--accent);">0đ</span>
+      </div>
+      <div class="fg">
+        <div><label style="font-size:12px;font-weight:700;">Tên người nhận</label><input id="c-name" placeholder="Nguyễn Minh Anh" /></div>
+        <div><label style="font-size:12px;font-weight:700;">Số điện thoại / Zalo</label><input id="c-phone" placeholder="09xx xxx xxx" /></div>
+        <div style="grid-column:1/-1;"><label style="font-size:12px;font-weight:700;">Địa chỉ nhận hàng</label><input id="c-addr" placeholder="Số nhà, đường, quận/huyện..." /></div>
+      </div>
+      <div class="summary" id="order-preview"></div>
+      <button class="btn" style="margin-top:12px;" id="btn-copy-order">Copy Đơn Hàng Gửi Shop Qua Zalo</button>
+    </section>
+  </main>
+
+  <script>
+    const catalog = [
+      { id: "p1", name: "Trà Gạo Lứt Đậu Đen Xanh Lòng (500g)", price: 135000, desc: "Thanh nhiệt, ngủ ngon, uống thay nước lọc hằng ngày." },
+      { id: "p2", name: "Granola Siêu Hạt Ít Ngọt (500g)", price: 185000, desc: "Óc chó, hạnh nhân, macca nướng mật ong hoa rừng." },
+      { id: "p3", name: "Combo Đôi Tiết Kiệm (1 Trà + 1 Granola)", price: 290000, desc: "Tiết kiệm 30.000đ so với mua lẻ từng hộp." },
+    ];
+    const qty = { p1: 0, p2: 0, p3: 1 };
+    const fmt = (n) => n.toLocaleString("vi-VN") + "đ";
+
+    function render() {
+      document.getElementById("products").innerHTML = catalog.map((p) => `
+        <div class="prod">
+          <div>
+            <h3 style="font-size:16px;margin-bottom:6px;">${p.name}</h3>
+            <p style="font-size:13px;color:var(--muted);">${p.desc}</p>
+          </div>
+          <div>
+            <div class="price" style="margin-bottom:10px;">${fmt(p.price)}</div>
+            <button class="btn" onclick="add('${p.id}')">+ Thêm vào giỏ (${qty[p.id]})</button>
+          </div>
+        </div>
+      `).join("");
+
+      const lines = catalog.filter((p) => qty[p.id] > 0);
+      let total = 0;
+      document.getElementById("cart-items").innerHTML = lines.length
+        ? lines.map((p) => {
+            total += p.price * qty[p.id];
+            return `<div class="cart-row"><span>${p.name} × ${qty[p.id]}</span><span><strong>${fmt(p.price * qty[p.id])}</strong> <button onclick="dec('${p.id}')" style="margin-left:8px;padding:2px 8px;cursor:pointer;">-</button></span></div>`;
+          }).join("")
+        : `<p style="font-size:13.5px;color:var(--muted);">Chưa có sản phẩm nào trong giỏ.</p>`;
+
+      document.getElementById("cart-total").textContent = fmt(total);
+      const orderLines = lines.map((p) => `- ${p.name} x${qty[p.id]}: ${fmt(p.price * qty[p.id])}`).join("\n");
+      document.getElementById("order-preview").textContent =
+        `ĐƠN ĐẶT HÀNG MỘC NHIÊN\n${orderLines || "(Chưa chọn món)"}\nTổng tiền: ${fmt(total)}\nKhách: ${document.getElementById("c-name").value || "..."} - ${document.getElementById("c-phone").value || "..."}\nĐịa chỉ: ${document.getElementById("c-addr").value || "..."}`;
+    }
+    window.add = (id) => { qty[id]++; render(); };
+    window.dec = (id) => { if (qty[id] > 0) qty[id]--; render(); };
+    ["c-name", "c-phone", "c-addr"].forEach((id) => document.getElementById(id).addEventListener("input", render));
+    document.getElementById("btn-copy-order").addEventListener("click", async () => {
+      const txt = document.getElementById("order-preview").textContent;
+      try { await navigator.clipboard.writeText(txt); alert("Đã copy đơn hàng! Bạn chỉ cần dán vào Zalo của shop."); }
+      catch { alert(txt); }
+    });
+    render();
+  </script>
+</body>
+</html>
